@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>慢半拍冒險者手冊</title>
+  <style>
+    :root {
+      --bg-outer: #1e1b18;
+      --gb-shell: #d8d1c2;
+      --gb-shell-dark: #b6ae9b;
+      --screen-bg: #eef2e3;
+      --screen-panel: #f8faf3;
+      --ink: #1e291b;
+      --ink-muted: #52614d;
+      --accent: #39684b;
+      --accent-soft: #dce8de;
+      --npc-bg: #fff5d6;
+      --npc-border: #c4942b;
+      --danger-border: #b84a39;
+      --danger-bg: #fdeceb;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #363029 0%, var(--bg-outer) 100%);
+      font-family: "Courier New", Courier, "Noto Sans TC", "PingFang TC", sans-serif;
+      color: var(--ink);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 12px;
+    }
+
+    .console-shell {
+      width: 100%;
+      max-width: 680px;
+      background: var(--gb-shell);
+      border: 4px solid var(--ink);
+      border-radius: 16px 16px 34px 16px;
+      box-shadow:
+        inset -4px -4px 0 var(--gb-shell-dark),
+        0 14px 0 rgba(0, 0, 0, 0.38);
+      padding: 14px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+      padding: 0 4px;
+    }
+
+    .power-led {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .led-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #38c172;
+      box-shadow: 0 0 8px #38c172;
+      border: 1.5px solid var(--ink);
+    }
+
+    .mute-btn {
+      background: var(--screen-panel);
+      border: 2px solid var(--ink);
+      padding: 2px 8px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: bold;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .screen {
+      position: relative;
+      background: var(--screen-bg);
+      border: 4px solid var(--ink);
+      border-radius: 8px;
+      padding: 18px;
+      box-shadow: inset 0 0 0 3px #c5d1ba;
+      min-height: 490px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    /* 第一人稱張眼過場遮罩 */
+    .eyelid-overlay {
+      position: absolute;
+      inset: 0;
+      background: #0d110c;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: #eef2e3;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 1.4s ease;
+    }
+
+    .eyelid-overlay.closed {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* 標題啟動畫面 */
+    .splash-screen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 24px 12px;
+      animation: fadeIn 0.6s ease;
+    }
+
+    .splash-badge {
+      border: 2px solid var(--ink);
+      background: var(--accent);
+      color: #fff;
+      font-size: 12px;
+      font-weight: bold;
+      padding: 4px 12px;
+      margin-bottom: 14px;
+      letter-spacing: 1px;
+    }
+
+    .splash-title {
+      font-size: 26px;
+      font-weight: bold;
+      letter-spacing: 2px;
+      margin: 0 0 10px;
+      line-height: 1.4;
+    }
+
+    .splash-sub {
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hud {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      border-bottom: 2px dashed var(--ink-muted);
+      padding-bottom: 9px;
+      margin-bottom: 14px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .pill {
+      background: var(--screen-panel);
+      border: 2px solid var(--ink);
+      padding: 2px 8px;
+      font-size: 11.5px;
+    }
+
+    .scene-visual {
+      background: var(--screen-panel);
+      border: 2.5px solid var(--ink);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .pixel-icon {
+      width: 48px;
+      height: 48px;
+      border: 2px solid var(--ink);
+      background: #e2ebd8;
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+
+    .scene-meta {
+      font-size: 12px;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+
+    .scene-title {
+      font-size: 16px;
+      font-weight: bold;
+      color: var(--ink);
+    }
+
+    .dialogue-box {
+      background: var(--screen-panel);
+      border: 3px solid var(--ink);
+      box-shadow: 4px 4px 0 var(--ink);
+      padding: 13px 15px;
+      font-size: 14.5px;
+      line-height: 1.65;
+      margin-bottom: 14px;
+    }
+
+    .warn-tag {
+      display: inline-block;
+      margin-top: 8px;
+      background: #fff3cd;
+      border: 1.5px solid #c4942b;
+      color: #785000;
+      padding: 4px 8px;
+      font-size: 12.5px;
+      font-weight: bold;
+    }
+
+    .alarm-box {
+      text-align: center;
+      padding: 18px 12px;
+      background: #fff4f2;
+      border: 3px solid var(--danger-border);
+      box-shadow: 4px 4px 0 var(--danger-border);
+      margin-bottom: 14px;
+    }
+
+    .alarm-shake {
+      display: inline-block;
+      font-size: 20px;
+      font-weight: bold;
+      color: #9e2a1c;
+      animation: shake 0.35s infinite;
+      margin-bottom: 12px;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-4deg); }
+      75% { transform: rotate(4deg); }
+    }
+
+    .alarm-btn {
+      background: #b84a39;
+      color: #fff;
+      border: 3px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--ink);
+      padding: 12px 22px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .opt-btn {
+      text-align: left;
+      background: var(--screen-panel);
+      border: 2.5px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--ink);
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--ink);
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    .opt-btn:hover, .opt-btn:active {
+      background: var(--accent-soft);
+      transform: translate(1px, 1px);
+    }
+
+    .npc-box {
+      background: var(--npc-bg);
+      border: 2.5px solid var(--npc-border);
+      box-shadow: 3px 3px 0 var(--npc-border);
+      padding: 11px 13px;
+      margin: 10px 0;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .action-btn {
+      background: var(--accent);
+      color: #ffffff;
+      border: 2.5px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--ink);
+      padding: 10px 18px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .action-btn.secondary {
+      background: var(--screen-panel);
+      color: var(--ink);
+    }
+
+    .action-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .input-group {
+      margin: 12px 0 16px;
+    }
+
+    .input-group label {
+      display: block;
+      font-weight: bold;
+      font-size: 13.5px;
+      margin-bottom: 6px;
+    }
+
+    .pixel-input, .pixel-textarea {
+      width: 100%;
+      border: 2.5px solid var(--ink);
+      background: #ffffff;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--ink);
+    }
+
+    .pixel-textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .footer-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 2px solid #c5d1ba;
+    }
+
+    .hint-text {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .result-card {
+      background: var(--screen-panel);
+      border: 3px solid var(--ink);
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+
+    .result-badge {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      padding: 3px 9px;
+      font-size: 12px;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    .stat-row {
+      margin: 7px 0;
+      font-size: 13px;
+    }
+
+    .stat-bar {
+      height: 10px;
+      background: #dde5d4;
+      border: 1.5px solid var(--ink);
+      margin-top: 3px;
+    }
+
+    .stat-fill {
+      height: 100%;
+      background: var(--accent);
+    }
+
+    .status-banner {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border: 2px solid var(--ink);
+      font-size: 13px;
+      line-height: 1.5;
+      display: none;
+    }
+
+    .status-ok {
+      background: #e3f5e8;
+      display: block;
+    }
+
+    .status-err {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: #7d1d12;
+      display: block;
+    }
+
+    .bottom-decor {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      padding: 0 8px;
+    }
+
+    .dpad {
+      position: relative;
+      width: 60px;
+      height: 60px;
+    }
+
+    .dpad div {
+      position: absolute;
+      background: #33302b;
+      border: 2px solid var(--ink);
+    }
+
+    .dpad .v {
+      width: 20px;
+      height: 60px;
+      left: 20px;
+      top: 0;
+    }
+
+    .dpad .h {
+      width: 60px;
+      height: 20px;
+      left: 0;
+      top: 20px;
+    }
+
+    .ab-btns {
+      display: flex;
+      gap: 10px;
+    }
+
+    .round-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #8f3d46;
+      border: 2.5px solid var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
+      color: #fff;
+      font-weight: bold;
+      font-size: 12px;
+      display: grid;
+      place-items: center;
+    }
+  </style>
+</head>
+<body>
+  <!-- =====================================================================
+       【設定區】把 Formspree Endpoint 網址貼在下方引號中即可自動寄到信箱
+       範例：const FORMSPREE_ENDPOINT = "https://formspree.io/f/xyzabcde";
+       留空 "" 也能直接完整遊玩與截圖。
+       ===================================================================== -->
+  <script>
+    const FORMSPREE_ENDPOINT = "";
+  </script>
+
+  <div class="console-shell">
+    <div class="top-bar">
+      <div class="power-led">
+        <span class="led-dot"></span>
+        <span>POCKET RPG // SOUND EDITION</span>
+      </div>
+      <button class="mute-btn" id="soundToggleBtn">🔊 音效：開</button>
+    </div>
+
+    <div class="screen" id="screenRoot">
+      <div class="eyelid-overlay" id="eyelidOverlay">
+        <div style="font-size:13px; letter-spacing:2px;">……慢慢張開眼睛……</div>
+      </div>
+      <div id="app" style="flex:1; display:flex; flex-direction:column; justify-content:space-between;"></div>
+    </div>
+
+    <div class="bottom-decor" aria-hidden="true">
+      <div class="dpad">
+        <div class="v"></div>
+        <div class="h"></div>
+      </div>
+      <div class="hint-text">慢半拍冒險者手冊</div>
+      <div class="ab-btns">
+        <div class="round-btn">B</div>
+        <div class="round-btn">A</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // Web Audio API 內建音效與柔和鋼琴 Lo-fi 背景音樂合成器（免外部音檔）
+    // =========================================================================
+    const SoundEngine = {
+      ctx: null,
+      muted: false,
+      bgmTimer: null,
+      bgmPaused: false,
+      alarmTimer: null,
+      noteIdx: 0,
+      // 柔和的 Fmaj7 -> Em7 -> Dm7 -> Cmaj7 鋼琴分解和弦頻率
+      melody: [
+        349.23, 440.00, 523.25, 659.25,
+        329.63, 392.00, 493.88, 587.33,
+        293.66, 349.23, 440.00, 523.25,
+        261.63, 329.63, 392.00, 493.88
+      ],
+
+      ensureCtx() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume().catch(() => {});
+        }
+      },
+
+      startBgm() {
+        this.ensureCtx();
+        if (this.bgmTimer) return;
+        this.bgmPaused = false;
+        this.bgmTimer = setInterval(() => {
+          if (this.muted || this.bgmPaused || !this.ctx || this.ctx.state !== "running") return;
+          const freq = this.melody[this.noteIdx % this.melody.length];
+          this.noteIdx += 1;
+          this.playPianoNote(freq, 0.75, 0.045);
+        }, 620);
+      },
+
+      pauseBgm() {
+        this.bgmPaused = true;
+      },
+
+      resumeBgm() {
+        this.bgmPaused = false;
+        this.startBgm();
+      },
+
+      playPianoNote(freq, duration = 0.7, volume = 0.05) {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(volume, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.05);
+      },
+
+      playClick() {
+        this.ensureCtx();
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "square";
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.setValueAtTime(760, now + 0.04);
+        gain.gain.setValueAtTime(0.04, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.1);
+      },
+
+      startAlarm() {
+        this.ensureCtx();
+        this.pauseBgm();
+        if (this.alarmTimer) return;
+        const beep = () => {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          [0, 0.16].forEach((offset) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = "square";
+            osc.frequency.setValueAtTime(980, now + offset);
+            gain.gain.setValueAtTime(0.065, now + offset);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.11);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now + offset);
+            osc.stop(now + offset + 0.12);
+          });
+        };
+        beep();
+        this.alarmTimer = setInterval(beep, 950);
+      },
+
+      stopAlarm() {
+        if (this.alarmTimer) {
+          clearInterval(this.alarmTimer);
+          this.alarmTimer = null;
+        }
+        this.playClick();
+        this.resumeBgm();
+      },
+
+      playFaucet() {
+        this.ensureCtx();
+        if (this.muted || !this.ctx) return;
+        const duration = 1.6;
+        const bufferSize = this.ctx.sampleRate * duration;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * 0.35;
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.value = 1100;
+
+        const gain = this.ctx.createGain();
+        const now = this.ctx.currentTime;
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.08, now + 0.2);
+        gain.gain.setValueAtTime(0.08, now + 1.25);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        noise.start(now);
+
+        // 「喀」一聲關水龍頭
+        setTimeout(() => {
+          if (this.muted || !this.ctx) return;
+          const t = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(240, t);
+          osc.frequency.exponentialRampToValueAtTime(90, t + 0.08);
+          g.gain.setValueAtTime(0.12, t);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+          osc.connect(g);
+          g.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.1);
+        }, 1450);
+      },
+
+      playRain() {
+        this.ensureCtx();
+        if (this.muted || !this.ctx) return;
+        const duration = 2.0;
+        const bufferSize = this.ctx.sampleRate * duration;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * 0.25;
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.value = 750;
+
+        const gain = this.ctx.createGain();
+        const now = this.ctx.currentTime;
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.07, now + 0.35);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        noise.start(now);
+      }
+    };
+
+    // =========================================================================
+    // 遊戲狀態與場景資料
+    // =========================================================================
+    const state = {
+      step: "splash", // "splash" | "nickname" | "scene1_alarm" | "scene1_choice" | "scene2_1" | "scene2_1b" | "scene2_2" | "scene3" | "scene4" | "wish" | "result"
+      nickname: "",
+      answers: {},
+      wish: "",
+      submitting: false,
+      submitStatus: null
+    };
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function triggerEyeOpenEffect() {
+      const overlay = document.getElementById("eyelidOverlay");
+      if (!overlay) return;
+      overlay.classList.add("closed");
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          overlay.classList.remove("closed");
+        }, 180);
+      });
+    }
+
+    function recordChoice(key, label, code) {
+      SoundEngine.playClick();
+      state.answers[key] = { label, code };
+    }
+
+    function computeArchetype() {
+      const s1 = state.answers["scene1"]?.code || "";
+      const s2 = state.answers["scene2"]?.code || "";
+      const s3 = state.answers["scene3"]?.code || "";
+
+      if (s2 === "S2_TRAIN") {
+        return {
+          title: "慢車出走系・秘境探險家",
+          desc: "只要精神允許，就想搭車往山邊或人少的小鎮吹吹風，用自己的速度看風景。",
+          explore: 88,
+          gourmet: s3 === "S3_NIGHT_FEAST" ? 80 : 62,
+          chill: 76
+        };
+      }
+      if (s2 === "S2_1B_PUZZLE" || s2 === "S2_2_ARCADE") {
+        return {
+          title: "並肩闖關係・童心解謎手",
+          desc: "比起乾坐聊天，更喜歡一起動手玩樂、解開小謎題或並肩闖關，輕鬆又有默契。",
+          explore: 80,
+          gourmet: s3 === "S3_NIGHT_FEAST" ? 85 : 65,
+          chill: 74
+        };
+      }
+      if (s3 === "S3_NIGHT_FEAST") {
+        return {
+          title: "深夜補給系・味蕾慢食家",
+          desc: "白天慢慢晃、待在溫暖室內省體力，把戰力留給傍晚那頓熱騰騰又不辣的餐！",
+          explore: 58,
+          gourmet: 95,
+          chill: 88
+        };
+      }
+      return {
+        title: "無所事事系・城市漫遊者",
+        desc: "不趕時間、不被行程追著跑，在舒服的街區或老宅空間裡隨性散步聊天最自在。",
+        explore: 66,
+        gourmet: 72,
+        chill: 94
+      };
+    }
+
+    async function submitResults() {
+      if (state.submitting) return;
+      SoundEngine.playClick();
+      state.submitting = true;
+      state.submitStatus = null;
+      render();
+
+      const arch = computeArchetype();
+      const payload = {
+        game_title: "慢半拍冒險者手冊（彈性版）",
+        nickname: state.nickname.trim() || "柚子",
+        archetype: arch.title,
+        scene1_wakeup: state.answers["scene1"]?.label || "",
+        scene2_activity: state.answers["scene2"]?.label || "",
+        scene3_weather_budget: state.answers["scene3"]?.label || "",
+        scene4_dinner: state.answers["scene4"]?.label || "",
+        wish: state.wish.trim() || "（未填寫）",
+        notes: "已排除辣味、芹菜香菜、壽喜燒與牛排；結果作為彈性參考，將依當天天氣與心情微調。",
+        submitted_at: new Date().toISOString()
+      };
+
+      if (!FORMSPREE_ENDPOINT) {
+        state.submitting = false;
+        state.step = "result";
+        state.submitStatus = {
+          type: "ok",
+          text: "測試模式（尚未填入 Formspree 網址）：冒險紀錄已整理完成，可直接截圖留存！"
+        };
+        render();
+        return;
+      }
+
+      try {
+        const res = await fetch(FORMSPREE_ENDPOINT, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error("Failed");
+        state.submitting = false;
+        state.step = "result";
+        state.submitStatus = {
+          type: "ok",
+          text: "冒險紀錄已成功傳送出去！旅伴已經收到你的慢半拍信號囉。"
+        };
+      } catch (e) {
+        state.submitting = false;
+        state.step = "result";
+        state.submitStatus = {
+          type: "err",
+          text: "傳送時遇到一點網路小狀況，不過沒關係，直接截圖這個結果畫面傳給旅伴就可以囉！"
+        };
+      }
+      render();
+    }
+
+    // =========================================================================
+    // 各畫面渲染函式
+    // =========================================================================
+    function renderSplash() {
+      return `
+        <div class="splash-screen" id="splashTapArea">
+          <div class="splash-badge">POCKET ADVENTURE</div>
+          <h1 class="splash-title">《慢半拍冒險者手冊》</h1>
+          <div class="splash-sub">正在載入今日的小旅行指南……</div>
+        </div>
+      `;
+    }
+
+    function renderNickname() {
+      return `
+        <div>
+          <div class="hud">
+            <span>PLAYER SETUP</span>
+            <span class="pill">START</span>
+          </div>
+
+          <div class="scene-visual">
+            <div class="pixel-icon">🐻</div>
+            <div class="scene-meta">
+              <div class="scene-title">歡迎來到《慢半拍冒險者手冊》</div>
+              <div>這是一份幫旅伴抓當天節奏的小指南，實際還是會看當天天氣跟你的狀態彈性調整喔！</div>
+            </div>
+          </div>
+
+          <div class="dialogue-box">
+            在睜開眼睛之前，先確認一下今天的冒險代號吧——出門前如果還要收東西，「這邊收一收，那邊收一收，咻咻咻，噗噗噗」，今天先慢慢來就好。
+          </div>
+
+          <div class="input-group">
+            <label for="nickInput">請輸入暱稱（若留空，預設就是「柚子」）</label>
+            <input
+              id="nickInput"
+              class="pixel-input"
+              type="text"
+              maxlength="20"
+              placeholder="柚子"
+              value="${escapeHtml(state.nickname)}"
+            />
+          </div>
+        </div>
+
+        <div class="footer-nav">
+          <span class="hint-text">點擊進入後會開啟背景音樂與音效</span>
+          <button class="action-btn" id="enterGameBtn">進入遊戲 ▶</button>
+        </div>
+      `;
+    }
+
+    function renderScene1Alarm() {
+      const nameLabel = state.nickname.trim() || "柚子";
+      return `
+        <div>
+          <div class="hud">
+            <span>SCENE 01 // 09:30 溫暖臥室</span>
+            <span class="pill">PLAYER: ${escapeHtml(nameLabel)}</span>
+          </div>
+
+          <div class="scene-visual">
+            <div class="pixel-icon">⏰</div>
+            <div class="scene-meta">
+              <div class="scene-title">床頭鬧鐘正在響！</div>
+              <div>不按掉的話它會一直「逼逼！」叫下去……</div>
+            </div>
+          </div>
+
+          <div class="alarm-box">
+            <div class="alarm-shake">🔊 逼逼！逼逼！逼逼！</div><br/>
+            <button class="alarm-btn" id="stopAlarmBtn">關閉鬧鐘</button>
+          </div>
+        </div>
+
+        <div class="footer-nav">
+          <span class="hint-text">先伸手把床頭鬧鐘按掉吧</span>
+          <span class="hint-text">09:30 AM</span>
+        </div>
+      `;
+    }
+
+    function renderScene1Choice() {
+      const nameLabel = state.nickname.trim() || "柚子";
+      return `
+        <div>
+          <div class="hud">
+            <span>SCENE 01 // 09:30 溫暖臥室</span>
+            <span class="pill">PLAYER: ${escapeHtml(nameLabel)}</span>
+          </div>
+
+          <div class="dialogue-box">
+            <strong>2026/12/25 9:30　天氣：❆</strong><br/>
+            不知道外面天氣如何，要再睡一下嗎？還是起床開始一天呢？
+            <div class="warn-tag">⚠️ 遊戲中選擇將會影響現實世界，請慎選！（也會視當天實際天氣與狀態彈性調整喔）</div>
+          </div>
+
+          <div class="options-list">
+            <button class="opt-btn" id="s1Opt1">
+              <strong>1. 伸個懶腰起床刷牙去 🪥</strong><br/>
+              <span style="font-size:12.5px; color:var(--ink-muted);">（精神不錯，今天有時間去稍微遠一點或特別的地方）</span>
+            </button>
+            <button class="opt-btn" id="s1Opt2">
+              <strong>2. 轉身再睡一下好了 💤</strong><br/>
+              <span style="font-size:12.5px; color:var(--ink-muted);">（慢半拍模式，睡飽再在市區輕鬆晃晃）</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="footer-nav">
+          <span class="hint-text">依你最直覺的感覺選就好</span>
+          <span class="hint-text">1 / 4</span>
+        </div>
+      `;
+    }
+
+    function renderScene2_1() {
+      const nameLabel = state.nickname.trim() || "柚子";
+      return `
+        <div>
+          <div class="hud">
+            <span>SCENE 02-1 // 洗臉台前</span>
+            <span class="pill">PLAYER: ${escapeHtml(nameLabel)}</span>
+          </div>
+
+          <div class="scene-visual">
+            <div class="pixel-icon">🚰</div>
+            <div class="scene-meta">
+              <div class="scene-title">「嘩啦——喀！」水龍頭關起來了</div>
+              <div>鏡子裡的你看起來精神不錯，準備挑今天出門的裝備：</div>
+            </div>
+          </div>
+
+          <div class="options-list">
+            <button class="opt-btn" id="s2_1Opt1">
+              <strong>1. 背上小背包、帶好悠遊卡，想搭一班慢車去遠一點的地方吹風</strong><br/>
+              <span style="font-size:12.5px; color:var(--ink-muted);">（例如往山邊或人少的小鎮走走；若當天變冷下雨會改室內備案）</span>
+            </button>
+            <button class="opt-btn" id="s2_1Opt2">
+              <strong>2. 懶得搭長途車……就在城市中晃晃就好！可以做一些新奇的事？</strong><br/>
+              <span style="font-size:12.5px; color:var(--ink-muted);">（搭捷運就能到，來挑一種你想嘗試的市區玩法）</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="footer-nav">
+          <button class="action-btn secondary" id="backToS1Btn">◀ 回上一幕</button>
+          <span class="hint-text">2 / 4</span>
+        </div>
+      `;
+    }
+
+    function renderScene2_1B() {
+      const nameLabel = state.nickname.trim() || "柚子";
+      return `
+        <div>
+          <div class="hud">
+            <span>SCENE 02-1B // 捷運冒險地圖</span>
+            <span class="pill">PLAYER: ${escapeHtml(nameLabel)}</span>
+          </div>
+
+          <div class="dialogue-box">
+            不用跑遠，只要搭捷運就能出發！下面三種市區體驗，哪一種最對你今天的胃口？（不想動腦也沒關係，誠實選就好！）
+          </div>
+
+          <div class="options-list">
+            <button class="opt-btn" id="s2_1bOpt1">
+              <strong>1. 雙人城市實境解謎／街機闖關</strong><br/>
+              <span style="font-size:12.5px; color:var(--ink-muted);">（適合想一起看線索、找機關、邊走邊動腦的你）</span>
+            </button>
+            <button class="opt-btn" id="s2_1bOpt2">
+              <strong>2. 平常沒做過的室內手作或感官體驗</strong><br/>
+              <span style="font-size:12.5px; color:var(--ink-muted);">（例如暗房體驗、風味盲飲或老宅茶席，不用一直動腦解謎）</span>
+            </button>
+            <button class="opt-btn" id="s2_1bOpt3">
+              <strong>3. 逛逛人少的冷門展館或特色小店</strong><br/>
+              <span style="font-size:12.5px; color:var(--ink-muted);">（輕鬆看展、隨意散步聊天，零壓力放空）</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="footer-nav">
+          <button class="action-btn secondary" id="backToS2_1Btn">◀ 回上一幕</button>
+          <span class="hint-text">2B / 4</span>
+        </div>
+      `;
+    }
+
+    function renderScene2_2() {
+      const nameLabel = state.nickname.trim() || "柚子";
+      return `
+        <div>
+          <div class="hud">
+            <span>SCENE 02-2 // 睡飽後的午後</span>
+            <span class="pill">PLAYER: ${escapeHtml(nameLabel)}</span>
+          </div>
+
+          <div class="dialogue-box">
+            太陽曬到被子上了，慢半拍模式啟動！既然睡飽了，下午你想怎麼度過？
+          </div>
+
+          <div class="options-list">
+            <button class="opt-btn" id="s2_2Opt1">
+              <strong>1. 找個室內遊樂場，一起玩復古街機或簡單互動遊戲</strong><br/>
+              <span style="font-size:12.5px; color:var(--ink-muted);">（偏愛室內互動／並肩玩樂）</span>
+            </button>
+            <button class="opt-btn" id="s2_2Opt2">
+              <strong>2. 穿件舒服的外套就好，在市區找個沒去過的巷弄或老宅基地慢慢晃</strong><br/>
+              <span style="font-size:12.5px; color:var(--ink-muted);">（偏愛城市隱藏角落／低移動路線）</span>
+            </button>
+            <button class="opt-btn" id="s2_2Opt3">
+              <strong>3. 不排硬行程，隨便走走逛逛、找個安靜角落坐著聊天就很棒</strong><br/>
+              <span style="font-size:12.5px; color:var(--ink-muted);">（偏愛低強度聊天漫步）</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="footer-nav">
+          <button class="action-btn secondary" id="backToS1From2_2Btn">◀ 回上一幕</button>
+          <span class="hint-text">2 / 4</span>
+        </div>
+      `;
+    }
+
+    function renderScene3() {
+      const nameLabel = state.nickname.trim() || "柚子";
+      return `
+        <div>
+          <div class="hud">
+            <span>SCENE 03 // 微霧補給站</span>
+            <span class="pill">PLAYER: ${escapeHtml(nameLabel)}</span>
+          </div>
+
+          <div class="dialogue-box">
+            <strong>「嘩啦——」開始下雨了，感覺有點變冷了。</strong><br/>
+            路邊的小精靈遞給你兩個補給包，但冒險基金與體力一次只能背一個：
+          </div>
+
+          <div class="options-list">
+            <button class="opt-btn" id="s3Opt1">
+              <strong>1. 【活力探索包】</strong><br/>
+              下午想玩點特別的體驗，小雨撐傘走一小段也 OK，晚上簡單吃舒服的餐就好（把重心留給白天）
+            </button>
+            <button class="opt-btn" id="s3Opt2">
+              <strong>2. 【暖胃蓄力包】</strong><br/>
+              下午輕鬆晃、盡量待在室內吹暖氣避雨，把所有戰力留給晚上吃頓好的！
+            </button>
+          </div>
+        </div>
+
+        <div class="footer-nav">
+          <button class="action-btn secondary" id="backFromS3Btn">◀ 回上一幕</button>
+          <span class="hint-text">3 / 4</span>
+        </div>
+      `;
+    }
+
+    function renderScene4() {
+      const nameLabel = state.nickname.trim() || "柚子";
+      return `
+        <div>
+          <div class="hud">
+            <span>SCENE 04 // 傍晚香氣街角</span>
+            <span class="pill">PLAYER: ${escapeHtml(nameLabel)}</span>
+          </div>
+
+          <div class="dialogue-box">
+            傍晚天黑，走進一條飄著熱騰騰香氣的街角（放心，完全不辣，也沒有芹菜香菜！）。你覺得是什麼味道更吸引你呢？
+          </div>
+
+          <div class="options-list">
+            <button class="opt-btn" id="s4Opt1">
+              <strong>1. 窗戶起著白霧、咕嚕咕嚕冒著熱氣的暖胃湯鍋店</strong><br/>
+              <span style="font-size:12.5px; color:var(--ink-muted);">（小火鍋或暖呼呼雞湯鍋，不辣）</span>
+            </button>
+            <button class="opt-btn" id="s4Opt2">
+              <strong>2. 燈光昏黃、飄出濃郁奶香與番茄香氣的手工義大利麵小館</strong><br/>
+              <span style="font-size:12.5px; color:var(--ink-muted);">（義大利麵或燉飯，不辣）</span>
+            </button>
+            <button class="opt-btn" id="s4Opt3">
+              <strong>3. 木頭拉門後面、擺著精緻烤魚與漢堡排的日式定食屋</strong><br/>
+              <span style="font-size:12.5px; color:var(--ink-muted);">（日式定食系，不辣）</span>
+            </button>
+            <button class="opt-btn" id="s4Opt4">
+              <strong>4. 交給旅伴決定！只要熱騰騰、不辣就好</strong>
+            </button>
+          </div>
+        </div>
+
+        <div class="footer-nav">
+          <button class="action-btn secondary" id="backFromS4Btn">◀ 回上一幕</button>
+          <span class="hint-text">4 / 4</span>
+        </div>
+      `;
+    }
+
+    function renderWish() {
+      const nameLabel = state.nickname.trim() || "柚子";
+      return `
+        <div>
+          <div class="hud">
+            <span>BONUS // 許願備忘</span>
+            <span class="pill">PLAYER: ${escapeHtml(nameLabel)}</span>
+          </div>
+
+          <div class="dialogue-box">
+            冒險即將結算！如果那天有什麼特別想做的事、突然想吃的東西，或單純想好好放鬆的小願望，都可以寫在這裡（留空也沒關係）：
+          </div>
+
+          <div class="input-group">
+            <label for="wishInput">今日小願望（選填）</label>
+            <textarea
+              id="wishInput"
+              class="pixel-textarea"
+              maxlength="200"
+              placeholder="例如：希望不要太趕、想吃巧克力甜點、或臨時想到什麼..."
+            >${escapeHtml(state.wish)}</textarea>
+          </div>
+        </div>
+
+        <div class="footer-nav">
+          <button class="action-btn secondary" id="backFromWishBtn">◀ 回第 4 幕</button>
+          <button class="action-btn" id="finishBtn" ${state.submitting ? "disabled" : ""}>
+            ${state.submitting ? "傳送中..." : "查看冒險稱號 ✓"}
+          </button>
+        </div>
+      `;
+    }
+
+    function renderResult() {
+      const nameLabel = state.nickname.trim() || "柚子";
+      const arch = computeArchetype();
+      const statusClass =
+        state.submitStatus?.type === "ok"
+          ? "status-banner status-ok"
+          : state.submitStatus?.type === "err"
+          ? "status-banner status-err"
+          : "status-banner";
+
+      return `
+        <div>
+          <div class="hud">
+            <span>ADVENTURE CLEAR</span>
+            <span class="pill">PLAYER: ${escapeHtml(nameLabel)}</span>
+          </div>
+
+          <div class="result-card">
+            <div class="result-badge">冒險者稱號解鎖</div>
+            <div class="scene-title" style="margin-bottom:6px;">${escapeHtml(nameLabel)} — ${escapeHtml(arch.title)}</div>
+            <div style="font-size:13.5px; line-height:1.6; margin-bottom:10px;">
+              ${escapeHtml(arch.desc)}
+            </div>
+
+            <div class="stat-row">
+              <div>探索好奇心：${arch.explore}%</div>
+              <div class="stat-bar"><div class="stat-fill" style="width:${arch.explore}%"></div></div>
+            </div>
+            <div class="stat-row">
+              <div>晚餐滿足度：${arch.gourmet}%</div>
+              <div class="stat-bar"><div class="stat-fill" style="width:${arch.gourmet}%"></div></div>
+            </div>
+            <div class="stat-row">
+              <div>慢半拍Chill度：${arch.chill}%</div>
+              <div class="stat-bar"><div class="stat-fill" style="width:${arch.chill}%"></div></div>
+            </div>
+          </div>
+
+          <div class="npc-box">
+            <strong>【旅伴貼心備註】</strong><br/>
+            這份手冊是幫我們抓節奏的小指南，實際行程還是會看當天天氣、你的心情與精神狀態彈性調整，不用有壓力喔！
+          </div>
+
+          <div class="${statusClass}">
+            ${state.submitStatus ? escapeHtml(state.submitStatus.text) : ""}
+          </div>
+        </div>
+
+        <div class="footer-nav">
+          <button class="action-btn secondary" id="replayBtn">再玩一次 ↻</button>
+          <span class="hint-text">可直接截圖傳給旅伴</span>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 主渲染與事件綁定
+    // =========================================================================
+    let splashTimer = null;
+
+    function render() {
+      const app = document.getElementById("app");
+
+      if (state.step === "splash") {
+        app.innerHTML = renderSplash();
+        // 2.4 秒後自動跳到暱稱設定畫面；若使用者先點擊畫面也會立即進入並啟動音訊
+        if (splashTimer) clearTimeout(splashTimer);
+        splashTimer = setTimeout(() => {
+          state.step = "nickname";
+          render();
+        }, 2400);
+        document.getElementById("splashTapArea").addEventListener("click", () => {
+          if (splashTimer) clearTimeout(splashTimer);
+          SoundEngine.startBgm();
+          state.step = "nickname";
+          render();
+        });
+      } else if (state.step === "nickname") {
+        app.innerHTML = renderNickname();
+        const input = document.getElementById("nickInput");
+        input.addEventListener("input", (e) => {
+          state.nickname = e.target.value;
+        });
+        document.getElementById("enterGameBtn").addEventListener("click", () => {
+          if (!state.nickname.trim()) state.nickname = "柚子";
+          SoundEngine.playClick();
+          state.step = "scene1_alarm";
+          render();
+          triggerEyeOpenEffect();
+          SoundEngine.startAlarm();
+        });
+      } else if (state.step === "scene1_alarm") {
+        app.innerHTML = renderScene1Alarm();
+        document.getElementById("stopAlarmBtn").addEventListener("click", () => {
+          SoundEngine.stopAlarm();
+          state.step = "scene1_choice";
+          render();
+        });
+      } else if (state.step === "scene1_choice") {
+        app.innerHTML = renderScene1Choice();
+        document.getElementById("s1Opt1").addEventListener("click", () => {
+          recordChoice("scene1", "伸個懶腰起床刷牙去（精神不錯）", "S1_WAKE");
+          state.step = "scene2_1";
+          render();
+          SoundEngine.playFaucet();
+        });
+        document.getElementById("s1Opt2").addEventListener("click", () => {
+          recordChoice("scene1", "轉身再睡一下好了（慢半拍模式）", "S1_SLEEP");
+          state.step = "scene2_2";
+          render();
+        });
+      } else if (state.step === "scene2_1") {
+        app.innerHTML = renderScene2_1();
+        document.getElementById("s2_1Opt1").addEventListener("click", () => {
+          recordChoice("scene2", "背上小背包搭慢車去遠一點的地方吹風", "S2_TRAIN");
+          state.step = "scene3";
+          render();
+          SoundEngine.playRain();
+        });
+        document.getElementById("s2_1Opt2").addEventListener("click", () => {
+          SoundEngine.playClick();
+          state.step = "scene2_1b";
+          render();
+        });
+        document.getElementById("backToS1Btn").addEventListener("click", () => {
+          SoundEngine.playClick();
+          state.step = "scene1_choice";
+          render();
+        });
+      } else if (state.step === "scene2_1b") {
+        app.innerHTML = renderScene2_1B();
+        document.getElementById("s2_1bOpt1").addEventListener("click", () => {
+          recordChoice("scene2", "市區體驗：雙人城市實境解謎／街機闖關", "S2_1B_PUZZLE");
+          state.step = "scene3";
+          render();
+          SoundEngine.playRain();
+        });
+        document.getElementById("s2_1bOpt2").addEventListener("click", () => {
+          recordChoice("scene2", "市區體驗：平常沒做過的室內手作或感官體驗", "S2_1B_SENSORY");
+          state.step = "scene3";
+          render();
+          SoundEngine.playRain();
+        });
+        document.getElementById("s2_1bOpt3").addEventListener("click", () => {
+          recordChoice("scene2", "市區體驗：逛人少的冷門展館或特色小店", "S2_1B_MUSEUM");
+          state.step = "scene3";
+          render();
+          SoundEngine.playRain();
+        });
+        document.getElementById("backToS2_1Btn").addEventListener("click", () => {
+          SoundEngine.playClick();
+          state.step = "scene2_1";
+          render();
+        });
+      } else if (state.step === "scene2_2") {
+        app.innerHTML = renderScene2_2();
+        document.getElementById("s2_2Opt1").addEventListener("click", () => {
+          recordChoice("scene2", "睡飽午後：找室內遊樂場玩復古街機或簡單互動", "S2_2_ARCADE");
+          state.step = "scene3";
+          render();
+          SoundEngine.playRain();
+        });
+        document.getElementById("s2_2Opt2").addEventListener("click", () => {
+          recordChoice("scene2", "睡飽午後：市區沒去過的巷弄或老宅基地慢慢晃", "S2_2_ALLEY");
+          state.step = "scene3";
+          render();
+          SoundEngine.playRain();
+        });
+        document.getElementById("s2_2Opt3").addEventListener("click", () => {
+          recordChoice("scene2", "睡飽午後：不排硬行程，隨便走走找安靜角落聊天", "S2_2_CHAT");
+          state.step = "scene3";
+          render();
+          SoundEngine.playRain();
+        });
+        document.getElementById("backToS1From2_2Btn").addEventListener("click", () => {
+          SoundEngine.playClick();
+          state.step = "scene1_choice";
+          render();
+        });
+      } else if (state.step === "scene3") {
+        app.innerHTML = renderScene3();
+        document.getElementById("s3Opt1").addEventListener("click", () => {
+          recordChoice("scene3", "活力探索包：白天玩特別一點（小雨撐傘 OK），晚上簡單吃", "S3_DAY_HEAVY");
+          state.step = "scene4";
+          render();
+        });
+        document.getElementById("s3Opt2").addEventListener("click", () => {
+          recordChoice("scene3", "暖胃蓄力包：下午輕鬆待室內避雨，重心留給晚上大餐", "S3_NIGHT_FEAST");
+          state.step = "scene4";
+          render();
+        });
+        document.getElementById("backFromS3Btn").addEventListener("click", () => {
+          SoundEngine.playClick();
+          const s1Code = state.answers["scene1"]?.code;
+          state.step = s1Code === "S1_SLEEP" ? "scene2_2" : "scene2_1";
+          render();
+        });
+      } else if (state.step === "scene4") {
+        app.innerHTML = renderScene4();
+        document.getElementById("s4Opt1").addEventListener("click", () => {
+          recordChoice("scene4", "暖胃湯鍋店（小火鍋或雞湯鍋，不辣）", "S4_HOTPOT");
+          state.step = "wish";
+          render();
+        });
+        document.getElementById("s4Opt2").addEventListener("click", () => {
+          recordChoice("scene4", "手工義大利麵／燉飯小館（不辣）", "S4_ITALIAN");
+          state.step = "wish";
+          render();
+        });
+        document.getElementById("s4Opt3").addEventListener("click", () => {
+          recordChoice("scene4", "精緻日式定食屋（烤魚或漢堡排，不辣）", "S4_TEISHOKU");
+          state.step = "wish";
+          render();
+        });
+        document.getElementById("s4Opt4").addEventListener("click", () => {
+          recordChoice("scene4", "交給旅伴決定（熱騰騰、不辣即可）", "S4_SURPRISE");
+          state.step = "wish";
+          render();
+        });
+        document.getElementById("backFromS4Btn").addEventListener("click", () => {
+          SoundEngine.playClick();
+          state.step = "scene3";
+          render();
+        });
+      } else if (state.step === "wish") {
+        app.innerHTML = renderWish();
+        const wishEl = document.getElementById("wishInput");
+        wishEl.addEventListener("input", (e) => {
+          state.wish = e.target.value;
+        });
+        document.getElementById("backFromWishBtn").addEventListener("click", () => {
+          SoundEngine.playClick();
+          state.step = "scene4";
+          render();
+        });
+        document.getElementById("finishBtn").addEventListener("click", () => {
+          state.wish = wishEl.value;
+          submitResults();
+        });
+      } else if (state.step === "result") {
+        app.innerHTML = renderResult();
+        document.getElementById("replayBtn").addEventListener("click", () => {
+          SoundEngine.playClick();
+          state.answers = {};
+          state.wish = "";
+          state.submitStatus = null;
+          state.step = "nickname";
+          render();
+        });
+      }
+    }
+
+    document.getElementById("soundToggleBtn").addEventListener("click", (e) => {
+      SoundEngine.muted = !SoundEngine.muted;
+      e.target.textContent = SoundEngine.muted ? "🔇 音效：關" : "🔊 音效：開";
+      if (!SoundEngine.muted) {
+        SoundEngine.startBgm();
+        SoundEngine.playClick();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
